@@ -29,25 +29,27 @@ async function api(path, options = {}) {
 
 document.getElementById("registerForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const body = Object.fromEntries(new FormData(e.currentTarget));
+  const form = e.currentTarget;
+  const body = Object.fromEntries(new FormData(form));
   try {
     const data = await api("/auth/register", { method: "POST", headers: headers(), body: JSON.stringify(body) });
     token = data.token; localStorage.setItem("campusToken", token); setLoggedIn(true);
     currentUser = data.user;
     loadDashboard();
-    showMessage(authMessage, data.message); e.currentTarget.reset();
+    showMessage(authMessage, data.message); form.reset();
   } catch (err) { showMessage(authMessage, err.message); }
 });
 
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const body = Object.fromEntries(new FormData(e.currentTarget));
+  const form = e.currentTarget;
+  const body = Object.fromEntries(new FormData(form));
   try {
     const data = await api("/auth/login", { method: "POST", headers: headers(), body: JSON.stringify(body) });
     token = data.token; localStorage.setItem("campusToken", token); setLoggedIn(true);
     currentUser = data.user;
     loadDashboard();
-    showMessage(authMessage, data.message); e.currentTarget.reset();
+    showMessage(authMessage, data.message); form.reset();
   } catch (err) { showMessage(authMessage, err.message); }
 });
 
@@ -114,8 +116,9 @@ document.getElementById("refreshBtn").addEventListener("click", loadItems);
 
 document.getElementById("itemForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const form = e.currentTarget;
   if (!token) { showMessage(itemMessage, "Please log in before reporting an item."); return; }
-  const formData = new FormData(e.currentTarget);
+  const formData = new FormData(form);
   try {
     const response = await fetch(`${API}/items`, {
       method: "POST",
@@ -125,7 +128,7 @@ document.getElementById("itemForm").addEventListener("submit", async (e) => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || "Unable to submit report.");
     showMessage(itemMessage, data.message);
-    e.currentTarget.reset();
+    form.reset();
     loadItems();
   } catch (err) { showMessage(itemMessage, err.message); }
 });
