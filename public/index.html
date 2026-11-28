@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost & Found Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">Campus<span>Find</span></a>
+      <nav>
+        <a href="#items">Browse items</a>
+        <a href="#report">Report item</a>
+        <button id="logoutBtn" class="link-button hidden">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">CAMPUS COMMUNITY PORTAL</p>
+        <h1>Lost something?<br /><span>Let's bring it back.</span></h1>
+        <p class="hero-copy">Report lost and found belongings, search campus listings and reconnect items with their owners.</p>
+        <a class="primary-button" href="#items">Explore listings</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">⌕</div>
+    </section>
+
+    <section class="panel auth-panel" id="account">
+      <div>
+        <h2>Your account</h2>
+        <p class="muted">Register or log in to report an item and submit a claim.</p>
+      </div>
+      <div class="auth-grid">
+        <form id="registerForm">
+          <h3>Create account</h3>
+          <input name="name" placeholder="Full name" required />
+          <input name="email" type="email" placeholder="Email address" required />
+          <input name="password" type="password" placeholder="Password (min. 6 characters)" minlength="6" required />
+          <button class="primary-button" type="submit">Register</button>
+        </form>
+        <form id="loginForm">
+          <h3>Login</h3>
+          <input name="email" type="email" placeholder="Email address" required />
+          <input name="password" type="password" placeholder="Password" required />
+          <button class="primary-button" type="submit">Login</button>
+        </form>
+      </div>
+      <p id="authMessage" class="message" role="status"></p>
+    </section>
+
+    <section class="section" id="items">
+      <div class="section-heading">
+        <div><p class="eyebrow">COMMUNITY LISTINGS</p><h2>Recently reported items</h2></div>
+        <button id="refreshBtn" class="secondary-button">Refresh</button>
+      </div>
+      <form id="searchForm" class="search-bar">
+        <input name="search" placeholder="Search by item, details or location..." />
+        <input name="category" placeholder="Category" />
+        <input name="location" placeholder="Location" />
+        <select name="listingType">
+          <option value="">Lost & found</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+        </select>
+        <select name="sort">
+          <option value="recent">Recently added</option>
+          <option value="date-desc">Newest incident date</option>
+          <option value="oldest">Oldest incident date</option>
+        </select>
+        <button class="primary-button" type="submit">Search</button>
+      </form>
+      <div id="itemsGrid" class="items-grid"><p class="muted">Loading listings...</p></div>
+    </section>
+
+    <section class="panel dashboard hidden" id="dashboard">
+      <p class="eyebrow">PERSONAL DASHBOARD</p>
+      <h2>My reports and claims</h2>
+      <div class="dashboard-grid">
+        <div><h3>My reports</h3><div id="myItems" class="compact-list"></div></div>
+        <div><h3>My claims</h3><div id="myClaims" class="compact-list"></div></div>
+      </div>
+    </section>
+
+    <section class="panel dashboard hidden" id="adminDashboard">
+      <p class="eyebrow">ADMIN DASHBOARD</p>
+      <h2>Portal management</h2>
+      <div id="statsGrid" class="stats-grid"></div>
+      <h3>Claim requests</h3>
+      <div id="adminClaims" class="compact-list"></div>
+    </section>
+
+    <section class="panel report-panel" id="report">
+      <p class="eyebrow">ADD A LISTING</p>
+      <h2>Report a lost or found item</h2>
+      <p class="muted">Login first, then complete the item details below.</p>
+      <form id="itemForm" class="form-grid">
+        <input name="title" placeholder="Item name" required />
+        <input name="category" placeholder="Category (e.g. Electronics)" required />
+        <input name="location" placeholder="Location on campus" required />
+        <input name="date" type="date" required />
+        <select name="listingType" required>
+          <option value="">Select report type</option>
+          <option value="lost">I lost this item</option>
+          <option value="found">I found this item</option>
+        </select>
+        <input name="image" type="file" accept="image/*" />
+        <textarea name="description" placeholder="Describe the item and any identifying details..." required></textarea>
+        <button class="primary-button" type="submit">Submit report</button>
+      </form>
+      <p id="itemMessage" class="message" role="status"></p>
+    </section>
+    <footer>Campus Lost and Found Portal · Academic project</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

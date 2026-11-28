@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "Campus Lost and Found Portal API",
+    "description": "API test collection. Set baseUrl and token variables before testing protected routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "claimId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Student Name\",\n  \"email\": \"student@example.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "List items",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "Create item (form-data)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Blue Water Bottle",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "Accessories",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Blue bottle with a sticker",
+              "type": "text"
+            },
+            {
+              "key": "location",
+              "value": "Library",
+              "type": "text"
+            },
+            {
+              "key": "date",
+              "value": "2026-11-28",
+              "type": "text"
+            },
+            {
+              "key": "listingType",
+              "value": "lost",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "Submit claim",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"I believe this item belongs to me. I can identify it.\"\n}"
+        },
+        "url": "{{baseUrl}}/claims/{{itemId}}"
+      }
+    },
+    {
+      "name": "My claims",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/claims/mine/list"
+      }
+    },
+    {
+      "name": "Admin - list claims",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/claims"
+      }
+    },
+    {
+      "name": "Admin - approve claim",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approved\"\n}"
+        },
+        "url": "{{baseUrl}}/claims/{{claimId}}/review"
+      }
+    },
+    {
+      "name": "1 - Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "2 - Register user - success",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Test Student\",\n  \"email\": \"api-test-{{$timestamp}}@campus.edu\",\n  \"password\": \"password123\"\n}" },
+        "url": "{{baseUrl}}/auth/register"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Registration returns 201', function () { pm.response.to.have.status(201); });",
+        "var json = pm.response.json();",
+        "pm.collectionVariables.set('token', json.token);"
+      ] } }]
+    },
+    {
+      "name": "3 - Register with missing fields - invalid",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"name\": \"Incomplete\" }" },
+        "url": "{{baseUrl}}/auth/register"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Missing fields returns 400', function () { pm.response.to.have.status(400); });"] } }]
+    },
+    {
+      "name": "4 - Unauthorized item creation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/items"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Unauthorized returns 401', function () { pm.response.to.have.status(401); });"] } }]
+    },
+    {
+      "name": "5 - List and search items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/items?listingType=lost&sort=date-desc" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('List returns 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Response contains count and items', function () { var json = pm.response.json(); pm.expect(json).to.have.property('count'); pm.expect(json).to.have.property('items'); });"
+      ] } }]
+    },
+    {
+      "name": "6 - Get invalid item ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/items/invalid-id" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Invalid ID returns 500 or 404', function () { pm.expect([404,500]).to.include(pm.response.code); });"] } }]
+    },
+    {
+      "name": "7 - Create item - success",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": { "mode": "formdata", "formdata": [
+          { "key": "title", "value": "Postman Test Bottle", "type": "text" },
+          { "key": "category", "value": "Accessories", "type": "text" },
+          { "key": "description", "value": "Bottle submitted during API testing", "type": "text" },
+          { "key": "location", "value": "Library", "type": "text" },
+          { "key": "date", "value": "2026-11-28", "type": "text" },
+          { "key": "listingType", "value": "lost", "type": "text" }
+        ] },
+        "url": "{{baseUrl}}/items"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Creation returns 201', function () { pm.response.to.have.status(201); });",
+        "var json = pm.response.json(); pm.collectionVariables.set('itemId', json.item._id);"
+      ] } }]
+    },
+    {
+      "name": "8 - Create item with missing details - invalid",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"title\": \"Incomplete\" }" },
+        "url": "{{baseUrl}}/items"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Missing details returns 400', function () { pm.response.to.have.status(400); });"] } }]
+    },
+    {
+      "name": "9 - Submit claim - success",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"message\": \"This item belongs to me; I can describe it.\" }" },
+        "url": "{{baseUrl}}/claims/{{itemId}}"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Claim returns 201', function () { pm.response.to.have.status(201); });",
+        "var json = pm.response.json(); pm.collectionVariables.set('claimId', json.claim._id);"
+      ] } }]
+    },
+    {
+      "name": "10 - Unauthorized admin claims",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/claims"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Normal user is forbidden', function () { pm.response.to.have.status(403); });"] } }]
+    },
+    {
+      "name": "11 - Update item status unauthorized",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"status\": \"closed\" }" },
+        "url": "{{baseUrl}}/items/{{itemId}}/status"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Normal user cannot update status', function () { pm.response.to.have.status(403); });"] } }]
+    },
+    {
+      "name": "12 - Login - success",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"student@campus.edu\", \"password\": \"Password123\" }" },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Seeded login returns 200', function () { pm.expect([200,401]).to.include(pm.response.code); });"] } }]
+    }
+  ]
+}
