@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "Campus Lost and Found API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "claimantToken", "value": "" },
+    { "key": "itemId", "value": "" },
+    { "key": "claimId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Register Claimant",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Registration or existing-user response', function () { pm.expect([201, 409]).to.include(pm.response.code); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Claim Test Student\",\n  \"email\": \"claimant@campus.edu\",\n  \"password\": \"claimant123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login Claimant",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "pm.test('Claimant login succeeds', function () { pm.response.to.have.status(200); pm.expect(body.token).to.be.a('string'); });",
+        "if (body.token) pm.collectionVariables.set('claimantToken', body.token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"claimant@campus.edu\",\n  \"password\": \"claimant123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Login Student",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "pm.test('Student login succeeds', function () { pm.response.to.have.status(200); pm.expect(body.token).to.be.a('string'); });",
+        "if (body.token) pm.collectionVariables.set('token', body.token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@campus.edu\",\n  \"password\": \"student123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Login Admin",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "if (body.token) pm.collectionVariables.set('adminToken', body.token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@campus.edu\",\n  \"password\": \"admin123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Get Logged-in User",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Create Lost Item",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "pm.test('Item is created', function () { pm.response.to.have.status(201); pm.expect(body.item).to.exist; });",
+        "if (body.item) pm.collectionVariables.set('itemId', body.item._id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": { "mode": "formdata", "formdata": [
+          { "key": "title", "value": "Postman Test Wallet", "type": "text" },
+          { "key": "category", "value": "Accessories", "type": "text" },
+          { "key": "description", "value": "Brown wallet used for Postman evidence.", "type": "text" },
+          { "key": "location", "value": "Library", "type": "text" },
+          { "key": "date", "value": "2026-11-29", "type": "text" },
+          { "key": "listingType", "value": "lost", "type": "text" }
+        ] },
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "Search Items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items?keyword=Wallet&listingType=lost&sort=date-desc" }
+    },
+    {
+      "name": "Get One Item",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items/{{itemId}}" }
+    },
+    {
+      "name": "Submit Claim",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "pm.test('Claim is submitted', function () { pm.response.to.have.status(201); pm.expect(body.claim).to.exist; });",
+        "if (body.claim) pm.collectionVariables.set('claimId', body.claim._id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{claimantToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"message\": \"I can identify the contents and serial number.\"\n}" },
+        "url": "{{baseUrl}}/api/claims/{{itemId}}"
+      }
+    },
+    {
+      "name": "Get My Claims",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/claims/mine/list"
+      }
+    },
+    {
+      "name": "Get All Claims (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/claims"
+      }
+    },
+    {
+      "name": "Approve Claim (Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\"\n}" },
+        "url": "{{baseUrl}}/api/claims/{{claimId}}/review"
+      }
+    },
+    {
+      "name": "Update Item Status (Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"resolved\"\n}" },
+        "url": "{{baseUrl}}/api/items/{{itemId}}/status"
+      }
+    },
+    {
+      "name": "Get Dashboard Statistics (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/claims/stats"
+      }
+    }
+  ]
+}
